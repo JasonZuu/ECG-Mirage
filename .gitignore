@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+models/
+data/
+outputs/
+*.egg-info/
+build/
+dist/
+
+# Keep standalone validation files local to this working copy.
+/tests/
+/pytest.ini

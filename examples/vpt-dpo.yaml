@@ -1,0 +1,62 @@
+# Two-step smoke check with three redacted examples and synthetic images; not a full training recipe.
+model:
+  dtype: bfloat16
+  trust_remote_code: true
+  local_files_only: true
+  attention_implementation: sdpa
+  device_map: null
+  name_or_path: models/Qwen3.5-4B
+visual_prompt_tuning:
+  num_tokens: 4
+  num_direct_tokens: 0
+  num_visual_tokens: 4
+  marker: <|fim_pad|>
+  placement: user_before_image
+  init: half_mean_norm_normal
+  dropout: 0.0
+  orthogonality_weight: 0.0
+  parameter_dtype: float32
+visual_prompt_dpo:
+  beta: 0.1
+  label_smoothing: 0.0
+  sft_weight: 0.1
+  reference_adapter: outputs/smoke/vpt-sft/adapter
+  reference_initialization: adapter
+data:
+  image_root: null
+  eval_file: null
+  max_train_samples: 0
+  max_eval_samples: 0
+  max_length: 4096
+  max_answer_tokens: 128
+  train_file: examples/multiple_choice/train_dpo.jsonl
+training:
+  output_dir: outputs/smoke/vpt-dpo
+  epochs: 1.0
+  max_steps: 2
+  batch_size: 1
+  multiple_choice_nonempty_per_batch: false
+  multiple_choice_oversample_nonempty: false
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-05
+  warmup_ratio: 0.0
+  lr_scheduler_type: constant
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  seed: 20260813
+  num_workers: 0
+  log_steps: 10
+  eval_steps: 0
+  save_steps: 1
+  activation_checkpointing: true
+  distributed_strategy: ddp
+  resume_adapter: outputs/smoke/vpt-sft/adapter
+  resume_checkpoint: false
+  min_nonempty_per_global_batch: 1
+  multiple_choice_balance_labels: false
+generation:
+  max_new_tokens: 128
+  do_sample: false
+  temperature: null
+  checkpoint_every: 50
+method: visual_prompt_dpo

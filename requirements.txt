@@ -1,0 +1,11 @@
+# Versions checked on the development server; CUDA and drivers must support these PyTorch and vLLM builds.
+torch==2.13.0
+transformers==5.8.0
+vllm==0.27.1
+numpy==2.3.5
+safetensors==0.8.0
+PyYAML==6.0.3
+Pillow==11.3.0
+accelerate==1.11.0
+tqdm==4.70.0
+pytest==9.1.1

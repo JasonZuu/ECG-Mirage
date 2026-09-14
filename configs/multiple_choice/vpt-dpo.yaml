@@ -1,0 +1,62 @@
+# VPT recipe: update model and data paths, then run from the repository root.
+model:
+  dtype: bfloat16
+  trust_remote_code: true
+  local_files_only: true
+  attention_implementation: sdpa
+  device_map: null
+  name_or_path: models/Qwen3.5-4B
+visual_prompt_tuning:
+  num_tokens: 4
+  num_direct_tokens: 0
+  num_visual_tokens: 4
+  marker: <|fim_pad|>
+  placement: user_before_image
+  init: half_mean_norm_normal
+  dropout: 0.0
+  orthogonality_weight: 0.0
+  parameter_dtype: float32
+visual_prompt_dpo:
+  beta: 0.1
+  label_smoothing: 0.0
+  sft_weight: 0.1
+  reference_adapter: outputs/multiple_choice/vpt-sft/adapter
+  reference_initialization: adapter
+data:
+  image_root: null
+  eval_file: null
+  max_train_samples: 0
+  max_eval_samples: 0
+  max_length: 65536
+  max_answer_tokens: 128
+  train_file: data/multiple_choice/train_dpo.jsonl
+training:
+  output_dir: outputs/multiple_choice/vpt-dpo/training
+  epochs: 1.0
+  max_steps: 0
+  batch_size: 8
+  multiple_choice_nonempty_per_batch: true
+  multiple_choice_oversample_nonempty: true
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-05
+  warmup_ratio: 0.0
+  lr_scheduler_type: constant
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  seed: 20260813
+  num_workers: 0
+  log_steps: 10
+  eval_steps: 0
+  save_steps: 100
+  activation_checkpointing: true
+  distributed_strategy: ddp
+  resume_adapter: outputs/multiple_choice/vpt-sft/adapter
+  resume_checkpoint: false
+  min_nonempty_per_global_batch: 8
+  multiple_choice_balance_labels: true
+generation:
+  max_new_tokens: 128
+  do_sample: false
+  temperature: null
+  checkpoint_every: 50
+method: visual_prompt_dpo
